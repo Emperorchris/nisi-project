@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Scanning{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="vs-card" style="margin-top: 40px;">
+            <div class="vs-card-body text-center" style="padding: 48px 32px;">
+
+                <!-- Animated Scanner -->
+                <div class="vs-scan-animation">
+                    <div class="vs-scan-ring"></div>
+                    <div class="vs-scan-ring-outer"></div>
+                    <div class="vs-scan-center"><i class="bi bi-shield-lock"></i></div>
+                </div>
+
+                <h3 style="font-weight: 700; letter-spacing: -0.02em;">Scanning Target</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 4px;">
+                    <i class="bi bi-globe2"></i> {{ scan.target_url }}
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.8rem;">Scan #{{ scan.id }}</p>
+
+                <!-- Progress Bar -->
+                <div class="vs-progress-bar mt-4 mb-3">
+                    <div class="vs-progress-fill" id="progressBar" style="width: 5%;"></div>
+                </div>
+
+                <p style="color: var(--text-secondary); font-size: 0.85rem;" id="statusText">
+                    Initializing scan modules...
+                </p>
+                <p style="color: var(--accent-hover); font-size: 0.85rem; font-weight: 500;" id="findingCount"></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let progress = 5;
+    const scanId = {{ scan.id }};
+
+    function checkStatus() {
+        fetch(`/api/scan/${scanId}/status`)
+            .then(r => r.json())
+            .then(data => {
+                const bar = document.getElementById('progressBar');
+                const status = document.getElementById('statusText');
+                const count = document.getElementById('findingCount');
+
+                if (data.status === 'completed') {
+                    bar.style.width = '100%';
+                    bar.classList.add('complete');
+                    status.textContent = 'Scan complete. Redirecting...';
+                    status.style.color = 'var(--cyber-green)';
+                    document.querySelector('.vs-scan-ring').style.borderTopColor = 'var(--cyber-green)';
+                    setTimeout(() => window.location.href = `/scan/${scanId}/results`, 1200);
+                } else if (data.status === 'failed') {
+                    bar.style.background = 'var(--severity-critical)';
+                    status.textContent = 'Scan failed.';
+                    status.style.color = 'var(--severity-critical)';
+                } else {
+                    if (progress < 90) progress += Math.random() * 8;
+                    progress = Math.min(progress, 90);
+                    bar.style.width = progress + '%';
+                    status.textContent = 'Running vulnerability checks...';
+
+                    if (data.result_count > 0) {
+                        count.innerHTML = `<i class="bi bi-exclamation-diamond"></i> ${data.result_count} finding(s) detected`;
+                    }
+                    setTimeout(checkStatus, 2000);
+                }
+            })
+            .catch(() => setTimeout(checkStatus, 3000));
+    }
+
+    setTimeout(checkStatus, 1500);
+</script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Results{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="vs-page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+        <h1 class="vs-page-title"><i class="bi bi-clipboard-data"></i> Scan Results</h1>
+        <p class="vs-page-subtitle">
+            <i class="bi bi-globe2"></i>
+            <a href="{{ scan.target_url }}" target="_blank" style="color: var(--text-muted);">{{ scan.target_url }}</a>
+            &nbsp;&bull;&nbsp; {{ scan.started_at.strftime('%b %d, %Y %H:%M UTC') if scan.started_at else 'N/A' }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('report.download_pdf', scan_id=scan.id) }}" target="_blank" class="vs-btn vs-btn-outline">
+            <i class="bi bi-file-earmark-pdf"></i> PDF Report
+        </a>
+        <a href="{{ url_for('main.index') }}" class="vs-btn vs-btn-primary">
+            <i class="bi bi-plus"></i> New Scan
+        </a>
+    </div>
+</div>
+
+<!-- Summary Row -->
+<div class="row g-3 mb-4">
+    <!-- Risk Ring -->
+    <div class="col-md-3">
+        <div class="vs-card">
+            <div class="vs-card-body text-center" style="padding: 28px;">
+                <div class="vs-stat-label mb-3">Overall Risk</div>
+                <div class="vs-risk-ring {{ scan.overall_risk | lower }}{% if scan.overall_risk == 'Info' %} info-sev{% endif %}">
+                    <span class="risk-text">{{ scan.overall_risk }}</span>
+                </div>
+                <div class="mt-3" style="font-size: 0.8rem; color: var(--text-muted);">
+                    {{ results|length }} total finding{{ 's' if results|length != 1 }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Severity Breakdown -->
+    <div class="col-md-9">
+        <div class="vs-card h-100">
+            <div class="vs-card-body">
+                <div class="vs-stat-label mb-3">Findings by Severity</div>
+
+                <!-- Severity Bar -->
+                {% set total = results|length if results|length > 0 else 1 %}
+                <div class="vs-severity-bar mb-4">
+                    {% for sev in severity_order %}
+                        {% if severity_counts[sev] > 0 %}
+                        <div class="segment {{ sev | lower }}" style="width: {{ (severity_counts[sev] / total * 100) | round(1) }}%;"></div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Severity Counts -->
+                <div class="d-flex gap-4 flex-wrap justify-content-center">
+                    {% for sev in severity_order %}
+                    <div class="vs-severity-count">
+                        <div class="vs-severity-dot {{ sev | lower }}{% if sev == 'Info' %} info{% endif %}">{{ severity_counts[sev] }}</div>
+                        <span class="vs-severity-label">{{ sev }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Findings -->
+{% if results %}
+    <div class="vs-stat-label mb-3" style="font-size: 0.8rem;">DETAILED FINDINGS</div>
+
+    {% for result in results %}
+    <div class="vs-finding {{ result.severity | lower }}{% if result.severity == 'Info' %} info-sev{% endif %}">
+        <div class="vs-finding-header">
+            {% if result.severity == 'Critical' %}
+                <span class="vs-badge vs-badge-critical">Critical</span>
+            {% elif result.severity == 'High' %}
+                <span class="vs-badge vs-badge-high">High</span>
+            {% elif result.severity == 'Medium' %}
+                <span class="vs-badge vs-badge-medium">Medium</span>
+            {% elif result.severity == 'Low' %}
+                <span class="vs-badge vs-badge-low">Low</span>
+            {% else %}
+                <span class="vs-badge vs-badge-info">Info</span>
+            {% endif %}
+            <span class="vs-finding-title">{{ result.title }}</span>
+            <span class="vs-finding-type">{{ result.vulnerability_type }}</span>
+        </div>
+        <div class="vs-finding-body">
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 0;">
+                {{ result.description }}
+            </p>
+
+            {% if result.evidence %}
+            <div class="vs-evidence">{{ result.evidence }}</div>
+            {% endif %}
+
+            {% if result.url_tested %}
+            <div class="vs-url-tested">
+                <i class="bi bi-link-45deg"></i> {{ result.url_tested }}
+            </div>
+            {% endif %}
+
+            <div class="vs-remediation">
+                <div class="vs-remediation-title"><i class="bi bi-lightbulb"></i> Remediation</div>
+                <pre>{{ result.remediation }}</pre>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+{% else %}
+    <div class="vs-card">
+        <div class="vs-empty">
+            <div style="font-size: 3rem; color: var(--cyber-green); margin-bottom: 16px;">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <h4 style="color: var(--cyber-green);">No Vulnerabilities Found</h4>
+            <p>The scan completed without detecting any vulnerabilities. This does not guarantee complete security &mdash; consider additional manual testing.</p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

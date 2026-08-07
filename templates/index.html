@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <!-- Hero -->
+        <div class="vs-hero">
+            <h1 class="vs-hero-title">Web Vulnerability<br>Scanner</h1>
+            <p class="vs-hero-desc">
+                Identify security vulnerabilities in your website. Detect SQL Injection, XSS,
+                insecure headers, and SSL/TLS issues with detailed remediation guidance.
+            </p>
+        </div>
+
+        <!-- Scan Form -->
+        <div class="vs-card">
+            <div class="vs-card-header">
+                <i class="bi bi-radar"></i> New Scan
+            </div>
+            <div class="vs-card-body">
+                <form action="{{ url_for('scan.start_scan') }}" method="POST" id="scanForm">
+
+                    <!-- Target URL -->
+                    <div class="mb-4">
+                        <label for="target_url" class="vs-label">Target URL</label>
+                        <div class="vs-input-group">
+                            <span class="vs-input-icon"><i class="bi bi-globe2"></i></span>
+                            <input type="url" class="vs-input" id="target_url"
+                                   name="target_url" placeholder="https://example.com"
+                                   required pattern="https?://.+">
+                        </div>
+                        <div class="mt-2" style="font-size: 0.8rem; color: var(--text-muted);">
+                            Enter the full URL including http:// or https://
+                        </div>
+                    </div>
+
+                    <!-- Scan Modules -->
+                    <div class="mb-4">
+                        <label class="vs-label">Scan Modules</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="vs-module-toggle w-100">
+                                    <input type="checkbox" name="scan_sqli" checked style="accent-color: var(--severity-critical);">
+                                    <div class="vs-module-icon" style="background: var(--severity-critical-bg); color: var(--severity-critical);">
+                                        <i class="bi bi-database-x"></i>
+                                    </div>
+                                    <div>
+                                        <div class="vs-module-label">SQL Injection</div>
+                                        <div class="vs-module-desc">Detect database injection flaws</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="vs-module-toggle w-100">
+                                    <input type="checkbox" name="scan_xss" checked style="accent-color: var(--severity-high);">
+                                    <div class="vs-module-icon" style="background: var(--severity-high-bg); color: var(--severity-high);">
+                                        <i class="bi bi-code-slash"></i>
+                                    </div>
+                                    <div>
+                                        <div class="vs-module-label">XSS Detection</div>
+                                        <div class="vs-module-desc">Find script injection points</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="vs-module-toggle w-100">
+                                    <input type="checkbox" name="scan_headers" checked style="accent-color: var(--severity-medium);">
+                                    <div class="vs-module-icon" style="background: var(--severity-medium-bg); color: var(--severity-medium);">
+                                        <i class="bi bi-shield-exclamation"></i>
+                                    </div>
+                                    <div>
+                                        <div class="vs-module-label">HTTP Headers</div>
+                                        <div class="vs-module-desc">Analyze security headers</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="vs-module-toggle w-100">
+                                    <input type="checkbox" name="scan_ssl" checked style="accent-color: var(--cyber-green);">
+                                    <div class="vs-module-icon" style="background: var(--cyber-green-dim); color: var(--cyber-green);">
+                                        <i class="bi bi-lock-fill"></i>
+                                    </div>
+                                    <div>
+                                        <div class="vs-module-label">SSL/TLS</div>
+                                        <div class="vs-module-desc">Validate certificates &amp; encryption</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Authorization -->
+                    <div class="vs-auth-warning mb-4">
+                        <label class="vs-checkbox">
+                            <input type="checkbox" name="authorization" required>
+                            <span>
+                                <strong style="color: var(--severity-medium);">I confirm that I own this website or have explicit written authorization to perform security testing on it.</strong>
+                                <br><span style="color: var(--text-muted); font-size: 0.8rem;">Unauthorized scanning of websites you do not own is illegal and unethical.</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="vs-btn vs-btn-primary vs-btn-lg w-100">
+                        <i class="bi bi-play-fill"></i> Launch Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="row g-3 mt-4">
+            <div class="col-6 col-md-3">
+                <div class="vs-feature-card sqli">
+                    <div class="vs-feature-icon"><i class="bi bi-database-x"></i></div>
+                    <h6>SQL Injection</h6>
+                    <small>Database injection flaws</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="vs-feature-card xss">
+                    <div class="vs-feature-icon"><i class="bi bi-code-slash"></i></div>
+                    <h6>XSS</h6>
+                    <small>Script injection points</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="vs-feature-card headers">
+                    <div class="vs-feature-icon"><i class="bi bi-shield-exclamation"></i></div>
+                    <h6>Headers</h6>
+                    <small>Security header analysis</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="vs-feature-card ssl">
+                    <div class="vs-feature-icon"><i class="bi bi-lock-fill"></i></div>
+                    <h6>SSL/TLS</h6>
+                    <small>Certificate validation</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
